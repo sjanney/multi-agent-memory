@@ -1,0 +1,177 @@
+openapi: 3.1.0
+info:
+  title: Meridian Memory Protocol
+  version: 0.1.0-draft
+  description: |
+    Meridian is a consistency layer for multi-agent shared memory.
+    This OpenAPI file is a draft schema skeleton derived from docs/protocol.md.
+servers:
+  - url: http://localhost:8080
+paths:
+  /v1/get:
+    post:
+      summary: Get a record by namespace/key
+      operationId: getRecord
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/GetRequest"
+      responses:
+        "200":
+          description: Record found (or not_found=false).
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/GetResponse"
+  /v1/put:
+    post:
+      summary: Put (write/update) a record
+      operationId: putRecord
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PutRequest"
+      responses:
+        "200":
+          description: Write applied or quarantined/denied.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PutResponse"
+  /v1/query:
+    post:
+      summary: Query records within a namespace
+      operationId: queryRecords
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/QueryRequest"
+      responses:
+        "200":
+          description: Query result set.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/QueryResponse"
+components:
+  schemas:
+    ConsistencyLevel:
+      type: string
+      enum: [eventual, causal, strong]
+    Actor:
+      type: object
+      additionalProperties: false
+      properties:
+        actor_id: { type: string }
+        actor_type: { type: string, enum: [agent, user, service] }
+        claims:
+          type: object
+          additionalProperties: true
+      required: [actor_id, actor_type]
+    CausalContext:
+      type: object
+      description: |
+        A causal context carried by clients (vector clock / dotted version vector).
+        Exact structure is subject to RFC; represented as an opaque map for now.
+      additionalProperties: true
+    StrongToken:
+      type: string
+      description: Opaque token for strong operations (implementation-defined).
+    PolicyDecision:
+      type: object
+      additionalProperties: false
+      properties:
+        decision: { type: string, enum: [allow, deny, quarantine] }
+        reason_codes:
+          type: array
+          items: { type: string }
+      required: [decision]
+    Record:
+      type: object
+      additionalProperties: false
+      properties:
+        namespace: { type: string }
+        key: { type: string }
+        crdt: { type: string }
+        value:
+          description: JSON-compatible payload (transport-specific typing may apply).
+        metadata:
+          type: object
+          additionalProperties: true
+      required: [namespace, key, crdt]
+    GetRequest:
+      type: object
+      additionalProperties: false
+      properties:
+        namespace: { type: string }
+        key: { type: string }
+        consistency: { $ref: "#/components/schemas/ConsistencyLevel" }
+        causal_context: { $ref: "#/components/schemas/CausalContext" }
+        strong_token: { $ref: "#/components/schemas/StrongToken" }
+      required: [namespace, key, consistency]
+    GetResponse:
+      type: object
+      additionalProperties: false
+      properties:
+        found: { type: boolean }
+        record: { $ref: "#/components/schemas/Record" }
+        observed_causal_context: { $ref: "#/components/schemas/CausalContext" }
+        policy_decision: { $ref: "#/components/schemas/PolicyDecision" }
+      required: [found]
+    PutRequest:
+      type: object
+      additionalProperties: false
+      properties:
+        namespace: { type: string }
+        key: { type: string }
+        crdt: { type: string }
+        value: {}
+        metadata:
+          type: object
+          additionalProperties: true
+        consistency: { $ref: "#/components/schemas/ConsistencyLevel" }
+        causal_context: { $ref: "#/components/schemas/CausalContext" }
+        strong_token: { $ref: "#/components/schemas/StrongToken" }
+        preconditions:
+          type: object
+          description: Compare-and-set / expected context, draft.
+          additionalProperties: true
+      required: [namespace, key, crdt, value, consistency]
+    PutResponse:
+      type: object
+      additionalProperties: false
+      properties:
+        applied: { type: boolean }
+        record: { $ref: "#/components/schemas/Record" }
+        new_causal_context: { $ref: "#/components/schemas/CausalContext" }
+        policy_decision: { $ref: "#/components/schemas/PolicyDecision" }
+      required: [applied, policy_decision]
+    QueryRequest:
+      type: object
+      additionalProperties: false
+      properties:
+        namespace: { type: string }
+        consistency: { $ref: "#/components/schemas/ConsistencyLevel" }
+        causal_context: { $ref: "#/components/schemas/CausalContext" }
+        filter:
+          type: object
+          additionalProperties: true
+          description: Prefix/tags/structured filters (draft).
+      required: [namespace, consistency]
+    QueryResponse:
+      type: object
+      additionalProperties: false
+      properties:
+        records:
+          type: array
+          items: { $ref: "#/components/schemas/Record" }
+        observed_causal_context: { $ref: "#/components/schemas/CausalContext" }
+        policy_decision: { $ref: "#/components/schemas/PolicyDecision" }
+      required: [records]
+

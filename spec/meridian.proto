@@ -1,0 +1,64 @@
+syntax = "proto3";
+
+package meridian.v1;
+
+// Draft protobuf skeleton for Meridian.
+// This is not yet a stable contract; the normative semantics live in docs/protocol.md.
+
+message Actor {
+  string actor_id = 1;
+  string actor_type = 2; // agent|user|service
+  map<string, string> claims = 3;
+}
+
+enum ConsistencyLevel {
+  CONSISTENCY_LEVEL_UNSPECIFIED = 0;
+  CONSISTENCY_LEVEL_EVENTUAL = 1;
+  CONSISTENCY_LEVEL_CAUSAL = 2;
+  CONSISTENCY_LEVEL_STRONG = 3;
+}
+
+message Record {
+  string namespace = 1;
+  string key = 2;
+  string crdt = 3;
+  bytes value_json = 4; // draft: JSON payload to avoid locking in typing
+  map<string, string> metadata = 5;
+}
+
+message GetRequest {
+  string namespace = 1;
+  string key = 2;
+  ConsistencyLevel consistency = 3;
+  bytes causal_context = 4; // draft: opaque
+  string strong_token = 5;  // draft: opaque
+}
+
+message GetResponse {
+  bool found = 1;
+  Record record = 2;
+  bytes observed_causal_context = 3; // draft: opaque
+}
+
+message PutRequest {
+  string namespace = 1;
+  string key = 2;
+  string crdt = 3;
+  bytes value_json = 4;
+  map<string, string> metadata = 5;
+  ConsistencyLevel consistency = 6;
+  bytes causal_context = 7; // draft: opaque
+  string strong_token = 8;  // draft: opaque
+}
+
+message PutResponse {
+  bool applied = 1;
+  Record record = 2;
+  bytes new_causal_context = 3; // draft: opaque
+}
+
+service MeridianMemory {
+  rpc Get(GetRequest) returns (GetResponse);
+  rpc Put(PutRequest) returns (PutResponse);
+}
+
