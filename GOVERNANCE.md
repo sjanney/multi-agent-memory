@@ -11,6 +11,7 @@ We aim for lightweight, transparent decision-making.
 - **Consensus-seeking**: maintainers seek agreement; unresolved disputes use a maintainer vote.
 - **RFC-driven**: substantive changes to semantics go through the RFC process in `rfcs/`.
 - **Security-first**: governance/policy and audit semantics prioritize safety over convenience.
+
 ## Maintainers
 
 The current maintainers are listed in `MAINTAINERS.md`.

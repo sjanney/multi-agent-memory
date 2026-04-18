@@ -5,6 +5,9 @@ info:
   description: |
     Meridian is a consistency layer for multi-agent shared memory.
     This OpenAPI file is a draft schema skeleton derived from docs/protocol.md.
+  license:
+    name: Apache-2.0
+    url: https://www.apache.org/licenses/LICENSE-2.0.html
 servers:
   - url: http://localhost:8080
 paths:
@@ -174,4 +177,3 @@ components:
         observed_causal_context: { $ref: "#/components/schemas/CausalContext" }
         policy_decision: { $ref: "#/components/schemas/PolicyDecision" }
       required: [records]
-

@@ -129,4 +129,3 @@ All transports should provide stable error codes, e.g.:
 - Protocol versions are semver: `vMAJOR.MINOR`.
 - Breaking changes bump MAJOR.
 - OpenAPI/proto schemas must embed the protocol version they represent.
-

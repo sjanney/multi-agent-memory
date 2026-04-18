@@ -84,4 +84,3 @@ flowchart LR
   CRDT --> Storage[Storage_Backend]
   Consistency --> Storage
 ```
-
