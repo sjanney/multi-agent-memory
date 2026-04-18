@@ -27,4 +27,3 @@ Threats, mitigations, audit impact, quarantine impact.
 ## Open questions
 
 Anything unresolved.
-

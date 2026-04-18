@@ -76,4 +76,3 @@ Policy inputs typically include:
 - metadata (tags/sensitivity)
 - actor claims
 - operation type and requested consistency level
-

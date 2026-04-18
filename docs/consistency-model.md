@@ -14,20 +14,20 @@ This document defines the semantics Meridian intends to guarantee, independent o
 
 ## Eventual consistency
 
-### Guarantees
+### Eventual guarantees
 
 - **Convergence**: for CRDT-compatible types, replicas converge once communication is restored.
 - **No global ordering**: reads may observe writes in different orders.
 - **Stale reads allowed**: a read may not see the latest write.
 
-### Intended use
+### Eventual intended use
 
 - high-throughput, low-latency memory
 - data that is naturally mergeable (sets, counters, registers)
 
 ## Causal consistency
 
-### Guarantees
+### Causal guarantees
 
 - **Causal visibility**: if a client observes \(w_1\) and then performs \(w_2\), any client that observes \(w_2\) must also be able to observe \(w_1\).
 - **No “effects without causes”**: reads respect causal dependencies.
@@ -38,7 +38,7 @@ This document defines the semantics Meridian intends to guarantee, independent o
 - Clients carry a **causal context** (vector clock / dotted version vector).
 - Servers ensure reads are served from a state that is at least as new as the provided context (or return a retryable “not_ready” response, depending on transport conventions).
 
-### Intended use
+### Causal intended use
 
 - multi-step agent workflows where ordering matters
 - situations where stale reads are acceptable but causal anomalies are not
@@ -52,7 +52,8 @@ This document defines the semantics Meridian intends to guarantee, independent o
 
 ### Notes
 
-- Strong consistency requires coordination (e.g. consensus) and is a **spec target**.\n+- The initial release focuses on defining semantics and observability, not prescribing a single consensus mechanism.
+- Strong consistency requires coordination (e.g. consensus) and is a **spec target**.
+- The initial release focuses on defining semantics and observability, not prescribing a single consensus mechanism.
 
 ### Intended use
 
@@ -65,4 +66,3 @@ This document defines the semantics Meridian intends to guarantee, independent o
 ### Preventing causal anomaly
 
 If agent A reads “tooling_version=2”, then writes “deploy_ready=true”, a causal read of `deploy_ready` must not be able to return `true` while still returning “tooling_version=1”.
-

@@ -59,4 +59,3 @@ Some CRDTs require tombstones (e.g. OR-Set). The spec will define:
 
 - when tombstones can be compacted (based on causal stability / “seen by all”)
 - how TTL interacts with CRDT semantics
-

@@ -4,9 +4,10 @@
 
 Please **do not** open public issues for security reports.
 
-Instead, email the maintainers at:
+Use one of these private channels instead:
 
-- `security@TODO.example` (replace after repo is published)
+- Open a private GitHub security advisory for this repository if the feature is enabled.
+- Otherwise, contact the maintainer privately through the repository owner profile at [https://github.com/sjanney](https://github.com/sjanney) and request an off-thread disclosure channel.
 
 Include:
 
@@ -17,4 +18,3 @@ Include:
 ## Disclosure process
 
 We will acknowledge receipt within 72 hours and work with you on a coordinated disclosure timeline.
-

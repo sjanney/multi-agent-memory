@@ -34,4 +34,3 @@ This repo will aim for:
 - minimal dependencies
 - signed releases (future)
 - pinned tool versions where needed (CI)
-

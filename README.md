@@ -1,26 +1,31 @@
-# Meridian: multi-agent shared memory consistency
+# multi-agent-memory
 
-Meridian is an open-source **consistency layer for multi-agent shared memory**.
+[![CI](https://github.com/sjanney/multi-agent-memory/actions/workflows/ci.yml/badge.svg)](https://github.com/sjanney/multi-agent-memory/actions/workflows/ci.yml)
+[![License](https://img.shields.io/badge/License-Apache%202.0-blue.svg)](LICENSE)
 
-It defines a protocol (think: “HTTP for agent memory”) that makes concurrent reads/writes safe and auditable across many agents by providing:
+`multi-agent-memory` is the home of **Meridian**, an open-source consistency layer for multi-agent shared memory.
+
+Meridian defines a protocol and reference design that makes concurrent reads and writes safer, more auditable, and easier to reason about across many agents.
+
+It provides:
 
 - **Consistency levels**: eventual, causal, strong (specified semantics)
 - **CRDT-based conflict resolution** for concurrent writes
 - **Governance**: cryptographic audit trails + quarantine workflows for security-sensitive memory
 
-This repository is currently **pre-implementation**: we are publishing the architecture, protocol spec, and governance model first, then building a reference implementation in Go.
+## Project status
+
+This repository is currently **pre-implementation**.
+
+- **Spec**: drafting toward `v0.1`
+- **Reference implementation**: not started; Go is the planned first implementation language
+- **Current focus**: architecture, protocol semantics, governance model, and schema scaffolding
 
 ## Why Meridian
 
 Multi-agent systems fail when agents act on inconsistent views of shared state: writes race, reads go stale, conflicts resolve ad-hoc, and “bad memory” persists across sessions.
 
 Meridian provides a principled, testable contract for memory operations, plus governance primitives needed for enterprise sign-off.
-
-## Project status
-
-- **Spec**: drafting (v0.1 target)
-- **Reference implementation**: not started (Go planned)
-- **Security/governance**: design in progress
 
 ## Documentation
 
@@ -46,4 +51,3 @@ See [`CONTRIBUTING.md`](CONTRIBUTING.md). For security issues, see [`SECURITY.md
 ## License
 
 Apache-2.0. See [`LICENSE`](LICENSE).
-
