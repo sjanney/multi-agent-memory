@@ -18,6 +18,16 @@ enum ConsistencyLevel {
   CONSISTENCY_LEVEL_STRONG = 3;
 }
 
+message CausalDot {
+  string actor_id = 1;
+  uint64 counter = 2;
+}
+
+message CausalContext {
+  map<string, uint64> summary = 1;
+  CausalDot dot = 2;
+}
+
 message Record {
   string namespace = 1;
   string key = 2;
@@ -30,14 +40,14 @@ message GetRequest {
   string namespace = 1;
   string key = 2;
   ConsistencyLevel consistency = 3;
-  bytes causal_context = 4; // draft: opaque
+  CausalContext causal_context = 4;
   string strong_token = 5;  // draft: opaque
 }
 
 message GetResponse {
   bool found = 1;
   Record record = 2;
-  bytes observed_causal_context = 3; // draft: opaque
+  CausalContext observed_causal_context = 3;
 }
 
 message PutRequest {
@@ -47,18 +57,17 @@ message PutRequest {
   bytes value_json = 4;
   map<string, string> metadata = 5;
   ConsistencyLevel consistency = 6;
-  bytes causal_context = 7; // draft: opaque
+  CausalContext causal_context = 7;
   string strong_token = 8;  // draft: opaque
 }
 
 message PutResponse {
   bool applied = 1;
   Record record = 2;
-  bytes new_causal_context = 3; // draft: opaque
+  CausalContext new_causal_context = 3;
 }
 
 service MeridianMemory {
   rpc Get(GetRequest) returns (GetResponse);
   rpc Put(PutRequest) returns (PutResponse);
 }
-
