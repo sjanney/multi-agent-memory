@@ -67,6 +67,25 @@ components:
     ConsistencyLevel:
       type: string
       enum: [eventual, causal, strong]
+    CausalDot:
+      type: object
+      additionalProperties: false
+      properties:
+        actor_id:
+          type: string
+        counter:
+          type: integer
+          format: int64
+          minimum: 0
+      required: [actor_id, counter]
+    CausalSummary:
+      type: object
+      description: |
+        DVV summary frontier keyed by stable actor ID.
+      additionalProperties:
+        type: integer
+        format: int64
+        minimum: 0
     Actor:
       type: object
       additionalProperties: false
@@ -79,10 +98,17 @@ components:
       required: [actor_id, actor_type]
     CausalContext:
       type: object
+      additionalProperties: false
       description: |
-        A causal context carried by clients (vector clock / dotted version vector).
-        Exact structure is subject to RFC; represented as an opaque map for now.
-      additionalProperties: true
+        Draft dotted version vector transport contract.
+        `summary` carries the causal frontier and `dot` may identify the
+        specific event being surfaced by the server.
+      properties:
+        summary:
+          $ref: "#/components/schemas/CausalSummary"
+        dot:
+          $ref: "#/components/schemas/CausalDot"
+      required: [summary]
     StrongToken:
       type: string
       description: Opaque token for strong operations (implementation-defined).

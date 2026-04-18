@@ -46,8 +46,30 @@ See `docs/consistency-model.md`.
 
 Operations may carry context:
 
-- **Causal context**: a vector clock / dotted version vector describing what the client has observed.
+- **Causal context**: a dotted version vector (DVV) describing what the client has observed.
 - **Strong token**: an opaque token issued by the server to support linearizability semantics.
+
+### Causal context transport contract (draft)
+
+Meridian uses a **dotted version vector** for causal context because it preserves a compact causal frontier while still allowing a transport to name a specific event when needed.
+
+Draft shape:
+
+- `summary`: map of `actor_id -> max counter observed`
+- `dot` (optional): the specific event being surfaced, as `{ actor_id, counter }`
+
+Transport rules:
+
+- Clients may send only `summary` when they are carrying a causal frontier from earlier reads.
+- Servers may include `dot` in `observed_causal_context` or `new_causal_context` when returning the event that advanced the frontier.
+- Actor IDs are deployment-defined but must be stable within the namespace where causal ordering is evaluated.
+- Counters are monotonically increasing unsigned integers scoped to the actor.
+
+Meridian chooses DVVs over plain vector clocks in this draft because:
+
+- they preserve enough information to talk about a specific event, not just a frontier
+- they avoid over-claiming visibility when clients need retry-safe causal reads and writes
+- they fit naturally with future precondition and idempotency work without forcing opaque transport blobs
 
 ## Operations (conceptual)
 
@@ -61,13 +83,15 @@ Inputs:
 
 - `namespace`, `key`
 - `consistency`
-- `context` (optional; required for causal reads in some deployments)
+- `causal_context` (optional; required for causal reads in deployments that enforce dependency visibility)
 
 Outputs:
 
 - `record` (or `not_found`)
-- `observed_context` (for causal)
+- `observed_causal_context` (for causal)
 - `audit_receipt` (optional; governance dependent)
+
+If a causal read cannot be served without violating dependency visibility, the server should return `NOT_READY` instead of serving a stale-but-incomplete view.
 
 ### Put
 
@@ -80,12 +104,12 @@ Inputs:
 - `value`
 - `preconditions` (optional: compare-and-set / expected context)
 - `consistency`
-- `context` (required for causal writes)
+- `causal_context` (required for causal writes)
 
 Outputs:
 
 - `applied_record` (post-merge)
-- `new_context`
+- `new_causal_context`
 - `policy_decision` (allow/deny/quarantine + reason codes)
 
 ### Query
@@ -97,12 +121,12 @@ Inputs:
 - `namespace`
 - `filter` (prefix/tags)
 - `consistency`
-- `context` (optional)
+- `causal_context` (optional)
 
 Outputs:
 
 - `records[]`
-- `observed_context`
+- `observed_causal_context`
 
 ### Watch (design target)
 
@@ -119,10 +143,110 @@ All transports should provide stable error codes, e.g.:
 
 - `INVALID_ARGUMENT`
 - `NOT_FOUND`
+- `NOT_READY` (retryable; causal dependencies not yet visible at the serving replica)
 - `CONFLICT` (failed preconditions)
 - `POLICY_DENIED`
 - `QUARANTINED`
 - `UNAVAILABLE`
+
+## Examples (draft)
+
+### Causal read succeeds
+
+Client request:
+
+```json
+{
+  "namespace": "acme/prod",
+  "key": "deploy_ready",
+  "consistency": "causal",
+  "causal_context": {
+    "summary": {
+      "planner": 7,
+      "deployer": 2
+    }
+  }
+}
+```
+
+Server response:
+
+```json
+{
+  "found": true,
+  "record": {
+    "namespace": "acme/prod",
+    "key": "deploy_ready",
+    "crdt": "lww-register",
+    "value": true
+  },
+  "observed_causal_context": {
+    "summary": {
+      "planner": 7,
+      "deployer": 3
+    },
+    "dot": {
+      "actor_id": "deployer",
+      "counter": 3
+    }
+  }
+}
+```
+
+### Causal read returns `NOT_READY`
+
+Client request:
+
+```json
+{
+  "namespace": "acme/prod",
+  "key": "deploy_ready",
+  "consistency": "causal",
+  "causal_context": {
+    "summary": {
+      "planner": 9
+    }
+  }
+}
+```
+
+Server response:
+
+```json
+{
+  "error": {
+    "code": "NOT_READY",
+    "message": "Requested causal dependencies are not yet visible at this replica."
+  }
+}
+```
+
+### Causal write returns a new frontier
+
+```json
+{
+  "applied": true,
+  "record": {
+    "namespace": "acme/prod",
+    "key": "deploy_ready",
+    "crdt": "lww-register",
+    "value": true
+  },
+  "new_causal_context": {
+    "summary": {
+      "planner": 9,
+      "deployer": 4
+    },
+    "dot": {
+      "actor_id": "deployer",
+      "counter": 4
+    }
+  },
+  "policy_decision": {
+    "decision": "allow"
+  }
+}
+```
 
 ## Versioning
 

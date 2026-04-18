@@ -35,8 +35,9 @@ This document defines the semantics Meridian intends to guarantee, independent o
 
 ### Mechanism (spec-level)
 
-- Clients carry a **causal context** (vector clock / dotted version vector).
-- Servers ensure reads are served from a state that is at least as new as the provided context (or return a retryable “not_ready” response, depending on transport conventions).
+- Clients carry a **causal context** encoded as a dotted version vector.
+- The causal frontier lives in the DVV `summary`; responses may also surface a specific event via `dot`.
+- Servers ensure reads are served from a state that is at least as new as the provided context or return `NOT_READY`.
 
 ### Causal intended use
 
@@ -66,3 +67,11 @@ This document defines the semantics Meridian intends to guarantee, independent o
 ### Preventing causal anomaly
 
 If agent A reads “tooling_version=2”, then writes “deploy_ready=true”, a causal read of `deploy_ready` must not be able to return `true` while still returning “tooling_version=1”.
+
+### Causal read that is ready
+
+If a client presents a DVV frontier that the serving replica has already incorporated, the read may proceed and return an `observed_causal_context` that is at least as new as the request frontier.
+
+### Causal read that is not ready
+
+If a client presents a DVV frontier whose dependencies are not yet visible at the serving replica, the server must return `NOT_READY` rather than serving a stale-but-incomplete result.

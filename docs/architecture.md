@@ -25,7 +25,7 @@ Meridian is record-oriented and namespace scoped:
 - **Value**: a typed payload, typically JSON-compatible for the HTTP/JSON variant
 - **CRDT type**: merge strategy (e.g. LWW register, OR-Set, MV-Register)
 - **Metadata**: tags, sensitivity, TTL/expiry, provenance
-- **Version context**: causal context (vector clock / dotted version vector) and/or a strong-consistency token
+- **Version context**: causal context (drafted as a dotted version vector) and/or a strong-consistency token
 
 The protocol specifies semantics for visibility and merge, not a single storage schema.
 
@@ -38,7 +38,7 @@ The protocol specifies semantics for visibility and merge, not a single storage 
 
 - **Causal**
   - Reads never observe an effect without also observing its causal predecessors.
-  - Clients carry causal context; servers use it to ensure safe visibility.
+  - Clients carry DVV-based causal context; servers use it to ensure safe visibility or return `NOT_READY`.
   - Concurrent writes still merge via CRDTs.
 
 - **Strong**
